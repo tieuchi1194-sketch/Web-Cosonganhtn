@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weather App - Tra cứu dự báo thời tiết</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Nút mở menu trên điện thoại -->
+    <button
+        id="menu-toggle"
+        class="menu-toggle"
+        type="button"
+        aria-label="Mở menu"
+        aria-expanded="false"
+    >
+        ☰
+    </button>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- MENU BÊN TRÁI -->
+    <aside id="weather-sidebar" class="weather-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">🌤️</div>
+
+            <div>
+                <strong>Weather App</strong>
+                <small>Trung tâm thời tiết</small>
+            </div>
+        </div>
+
+        <p class="sidebar-label">TỔNG QUAN</p>
+
+        <nav class="sidebar-menu" aria-label="Menu thời tiết">
+
+            <button class="sidebar-link active"
+                    type="button"
+                    data-target="weather-current">
+                <span>🌤️</span>
+                <span>Hiện tại</span>
+            </button>
+
+            <button class="sidebar-link"
+                    type="button"
+                    data-target="weather-daily">
+                <span>📅</span>
+                <span>Dự báo hằng ngày</span>
+            </button>
+
+            <button class="sidebar-link"
+                    type="button"
+                    data-target="weather-detail">
+                <span>📊</span>
+                <span>Dự báo chi tiết</span>
+            </button>
+
+            <button class="sidebar-link"
+                    type="button"
+                    data-target="weather-map-section">
+                <span>🗺️</span>
+                <span>Bản đồ thời tiết</span>
+            </button>
+
+            <p class="sidebar-label">KHÁM PHÁ</p>
+
+            <button class="sidebar-link"
+                    type="button"
+                    data-target="weather-monthly">
+                <span>🗓️</span>
+                <span>Tổng quan tháng</span>
+            </button>
+
+            <button class="sidebar-link"
+                    type="button"
+                    data-target="weather-trends">
+                <span>📈</span>
+                <span>Xu hướng</span>
+            </button>
+<!-- THỐNG KÊ THỜI TIẾT -->
+<button class="sidebar-link"
+        type="button"
+        data-target="weather-statistics">
+    <span>📊</span>
+    <span>Thống kê thời tiết</span>
+</button>
+            <button class="sidebar-link"
+                    type="button"
+                    data-target="weather-news">
+                <span>📰</span>
+                <span>Tin tức & mẹo</span>
+            </button>
+
+        </nav>
+
+        <div class="sidebar-tip">
+            <strong>🌈 Mẹo thời tiết</strong>
+            <p>
+                Kiểm tra dự báo trước khi ra ngoài
+                để chủ động hơn trong mọi hoạt động.
+            </p>
+        </div>
+
+    </aside>
+
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="container">
+
+        <header class="page-header">
+
+            <div>
+                <p class="eyebrow">WEATHER APP</p>
+
+                <h1>Thời tiết hôm nay</h1>
+
+                <p class="subtitle">
+                    Theo dõi thời tiết và dự báo tại Việt Nam
+                </p>
+            </div>
+
+            <div class="header-icon">🌤️</div>
+
+        </header>
+
+
+        <!-- TÌM KIẾM -->
+        <form id="weather-form" class="search-form">
+
+            <input
+                id="city-input"
+                type="text"
+                placeholder="Nhập tên tỉnh, thành phố..."
+                autocomplete="off"
+                required
+            >
+
+            <button id="search-button" type="submit">
+                Tra cứu
+            </button>
+
+        </form>
+
+
+        <!-- GỢI Ý ĐỊA ĐIỂM -->
+        <div class="suggestions">
+
+            <span>Gợi ý:</span>
+
+            <button type="button"
+                    class="city-btn"
+                    data-city="Vinh Long">
+                Vĩnh Long
+            </button>
+
+            <button type="button"
+                    class="city-btn"
+                    data-city="Can Tho">
+                Cần Thơ
+            </button>
+
+            <button type="button"
+                    class="city-btn"
+                    data-city="Ho Chi Minh City">
+                TP. Hồ Chí Minh
+            </button>
+
+        </div>
+
+
+        <!-- DANH SÁCH 34 TỈNH, THÀNH PHỐ -->
+        <section id="province-panel" class="province-box">
+
+            <button
+                id="province-toggle"
+                class="province-toggle"
+                type="button"
+                aria-expanded="false"
+            >
+                <span>📍 Tìm thời tiết theo tỉnh/thành phố</span>
+                <span id="province-arrow">⌄</span>
+            </button>
+
+            <div id="province-content" class="province-panel" hidden>
+
+                <div class="province-search">
+
+                    <input
+                        id="province-search-input"
+                        type="search"
+                        placeholder="Nhập tên tỉnh, thành phố..."
+                        aria-label="Tìm tỉnh thành"
+                    >
+
+                    <span>34 địa điểm</span>
+
+                </div>
+
+                <div id="province-grid" class="province-grid"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- THÔNG BÁO -->
+        <p id="message" class="message" aria-live="polite">
+            Nhập tên tỉnh, thành phố hoặc chọn gợi ý để xem thời tiết.
+        </p>
+
+
+        <!-- KẾT QUẢ THỜI TIẾT -->
+        <section id="weather-result" class="weather-result hidden">
+
+            <!-- THỜI TIẾT HIỆN TẠI -->
+            <article id="weather-current" class="current-card">
+
+                <div class="current-top">
+
+                    <div>
+                        <p class="eyebrow">THỜI TIẾT HIỆN TẠI</p>
+
+                        <h2 id="city-name">Đang cập nhật</h2>
+
+                        <p id="description" class="description">
+                            Đang tải dữ liệu...
+                        </p>
+                    </div>
+
+                    <div id="weather-icon" class="weather-icon">
+                        🌤️
+                    </div>
+
+                </div>
+
+                <div class="temperature-row">
+
+                    <div>
+                        <span id="temperature" class="temperature">--</span>
+                        <span class="degree">°C</span>
+                    </div>
+
+                    <p>
+                        Cảm giác như
+                        <strong>
+                            <span id="feels-like">--</span>°C
+                        </strong>
+                    </p>
+
+                </div>
+
+                <div class="current-stats">
+
+                    <div class="stat-card">
+                        <span>💧 Độ ẩm</span>
+
+                        <strong>
+                            <span id="humidity">--</span>%
+                        </strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>💨 Tốc độ gió</span>
+
+                        <strong>
+                            <span id="wind">--</span> km/h
+                        </strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>🌡️ Áp suất</span>
+
+                        <strong>
+                            <span id="pressure">--</span> hPa
+                        </strong>
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- THÔNG TIN THỜI TIẾT CHI TIẾT HIỆN TẠI -->
+            <section class="live-details">
+
+                <div class="section-heading">
+                    <h2>Thông tin thời tiết chi tiết</h2>
+
+                    <p>
+                        Các chỉ số giúp bạn hiểu rõ hơn về điều kiện
+                        thời tiết hiện tại.
+                    </p>
+                </div>
+
+                <div class="live-details-grid">
+
+                    <article class="live-detail-card">
+                        <div class="live-detail-icon">💧</div>
+
+                        <div>
+                            <span>Độ ẩm không khí</span>
+                            <strong id="detail-humidity">--%</strong>
+                            <small id="detail-humidity-note">
+                                Đang cập nhật
+                            </small>
+                        </div>
+                    </article>
+
+                    <article class="live-detail-card">
+                        <div class="live-detail-icon">💨</div>
+
+                        <div>
+                            <span>Tốc độ gió</span>
+                            <strong id="detail-wind-speed">-- km/h</strong>
+                            <small id="detail-wind-note">
+                                Đang cập nhật
+                            </small>
+                        </div>
+                    </article>
+
+                    <article class="live-detail-card">
+                        <div class="live-detail-icon">🧭</div>
+
+                        <div>
+                            <span>Hướng gió</span>
+                            <strong id="detail-wind-direction">--</strong>
+                            <small>Hướng gió theo dữ liệu hiện tại</small>
+                        </div>
+                    </article>
+
+                    <article class="live-detail-card">
+                        <div class="live-detail-icon">🌡️</div>
+
+                        <div>
+                            <span>Áp suất khí quyển</span>
+                            <strong id="detail-pressure">-- hPa</strong>
+                            <small>Áp lực của không khí</small>
+                        </div>
+                    </article>
+
+                    <article class="live-detail-card">
+                        <div class="live-detail-icon">👁️</div>
+
+                        <div>
+                            <span>Tầm nhìn</span>
+                            <strong id="detail-visibility">-- km</strong>
+                            <small id="detail-visibility-note">
+                                Đang cập nhật
+                            </small>
+                        </div>
+                    </article>
+
+                    <article class="live-detail-card">
+                        <div class="live-detail-icon">☀️</div>
+
+                        <div>
+                            <span>Chỉ số UV</span>
+                            <strong id="detail-uv">Đang tải</strong>
+                            <small id="detail-uv-note">
+                                Đang cập nhật
+                            </small>
+                        </div>
+                    </article>
+
+                </div>
+
+                <p class="uv-source-note">
+                    Chỉ số UV được lấy từ Open-Meteo khi dịch vụ có dữ liệu.
+                </p>
+
+            </section>
+
+
+            <!-- DỰ BÁO THEO GIỜ -->
+            <section class="forecast-section">
+
+                <div class="section-heading">
+                    <h2>Dự báo 24 giờ tới</h2>
+
+                    <p>
+                        Nhiệt độ và khả năng mưa trong các mốc dự báo.
+                    </p>
+                </div>
+
+                <div id="hourly-forecast" class="hourly-forecast"></div>
+
+            </section>
+
+
+            <!-- DỰ BÁO THEO NGÀY -->
+            <section id="weather-daily" class="forecast-section">
+
+                <div class="section-heading">
+                    <h2>Dự báo những ngày tới</h2>
+
+                    <p>
+                        Nhiệt độ cao nhất và thấp nhất trong ngày.
+                    </p>
+                </div>
+
+                <div id="daily-forecast" class="daily-forecast"></div>
+
+            </section>
+
+
+            <!-- DỰ BÁO MƯA, GIÓ, ĐỘ ẨM -->
+            <section id="weather-detail" class="weather-details">
+
+                <div class="section-heading">
+                    <h2>Dự báo thời tiết chi tiết</h2>
+
+                    <p>
+                        Lượng mưa, tốc độ gió và độ ẩm theo các mốc dự báo.
+                    </p>
+                </div>
+
+                <article class="detail-section">
+
+                    <div class="detail-title">
+                        <span class="detail-icon">🌧️</span>
+
+                        <div>
+                            <h3>Lượng mưa</h3>
+                            <p id="rain-summary">Đang cập nhật...</p>
+                        </div>
+                    </div>
+
+                    <div id="rain-hourly" class="hourly-details"></div>
+
+                </article>
+
+                <article class="detail-section">
+
+                    <div class="detail-title">
+                        <span class="detail-icon">💨</span>
+
+                        <div>
+                            <h3>Gió</h3>
+                            <p id="wind-summary">Đang cập nhật...</p>
+                        </div>
+                    </div>
+
+                    <div id="wind-hourly" class="hourly-details"></div>
+
+                </article>
+
+                <article class="detail-section">
+
+                    <div class="detail-title">
+                        <span class="detail-icon">💧</span>
+
+                        <div>
+                            <h3>Độ ẩm</h3>
+                            <p id="humidity-summary">Đang cập nhật...</p>
+                        </div>
+                    </div>
+
+                    <div id="humidity-hourly" class="hourly-details"></div>
+
+                </article>
+
+            </section>
+
+
+            <!-- CÁC MỤC SỔ XUỐNG GIẢI THÍCH CHỈ SỐ -->
+            <section id="weather-explainer" class="weather-info-page">
+
+                <div class="weather-info-header">
+
+                    <div class="weather-info-main-icon">🌦️</div>
+
+                    <div class="weather-info-heading">
+                        <h2>Giải thích các chỉ số thời tiết</h2>
+
+                        <p>
+                            Bấm vào từng mục để tìm hiểu ý nghĩa
+                            và cách sử dụng thông tin thời tiết.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="weather-info-location">
+                    📍 Các chỉ số được cập nhật theo địa điểm
+                    đang được tra cứu.
+                </div>
+
+                <div class="weather-accordion-list">
+
+                    <article class="weather-accordion-item">
+
+                        <button class="weather-accordion-button"
+                                type="button"
+                                aria-expanded="false"
+                                aria-controls="content-humidity">
+
+                            <span class="weather-accordion-icon">💧</span>
+
+                            <span class="weather-accordion-title">
+                                <strong>Độ ẩm không khí</strong>
+                                <small>Lượng hơi nước trong không khí</small>
+                                <span id="info-humidity-value"
+                                      class="weather-accordion-value">--%</span>
+                            </span>
+
+                            <span class="weather-accordion-arrow">⌄</span>
+
+                        </button>
+
+                        <div id="content-humidity"
+                             class="weather-accordion-content"
+                             hidden>
+
+                            <p>
+                                Độ ẩm tương đối cho biết lượng hơi nước
+                                hiện có trong không khí so với lượng hơi
+                                nước tối đa mà không khí có thể chứa ở
+                                cùng nhiệt độ.
+                            </p>
+
+                            <p id="info-humidity-explanation">
+                                Đang cập nhật thông tin độ ẩm.
+                            </p>
+
+                            <div class="weather-info-tip">
+                                💡 Độ ẩm cao có thể làm tăng cảm giác oi bức.
+                                Độ ẩm thấp có thể khiến da và niêm mạc bị khô.
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="weather-accordion-item">
+
+                        <button class="weather-accordion-button"
+                                type="button"
+                                aria-expanded="false"
+                                aria-controls="content-wind">
+
+                            <span class="weather-accordion-icon">💨</span>
+
+                            <span class="weather-accordion-title">
+                                <strong>Tốc độ và hướng gió</strong>
+                                <small>Chuyển động của không khí</small>
+                                <span id="info-wind-value"
+                                      class="weather-accordion-value">--</span>
+                            </span>
+
+                            <span class="weather-accordion-arrow">⌄</span>
+
+                        </button>
+
+                        <div id="content-wind"
+                             class="weather-accordion-content"
+                             hidden>
+
+                            <p>
+                                Tốc độ gió cho biết không khí chuyển động
+                                nhanh hay chậm. Hướng gió cho biết hướng
+                                mà gió thổi đến từ đó.
+                            </p>
+
+                            <p id="info-wind-explanation">
+                                Đang cập nhật thông tin gió.
+                            </p>
+
+                            <div class="weather-info-tip">
+                                💡 Khi gió mạnh hoặc có giông, hãy chú ý
+                                cây đổ, vật rơi và cảnh báo thời tiết địa phương.
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="weather-accordion-item">
+
+                        <button class="weather-accordion-button"
+                                type="button"
+                                aria-expanded="false"
+                                aria-controls="content-pressure">
+
+                            <span class="weather-accordion-icon">🌡️</span>
+
+                            <span class="weather-accordion-title">
+                                <strong>Áp suất khí quyển</strong>
+                                <small>Áp lực của không khí</small>
+                                <span id="info-pressure-value"
+                                      class="weather-accordion-value">-- hPa</span>
+                            </span>
+
+                            <span class="weather-accordion-arrow">⌄</span>
+
+                        </button>
+
+                        <div id="content-pressure"
+                             class="weather-accordion-content"
+                             hidden>
+
+                            <p>
+                                Áp suất khí quyển là áp lực do không khí
+                                tác động lên bề mặt Trái Đất. Đơn vị
+                                thường dùng là hPa.
+                            </p>
+
+                            <p id="info-pressure-explanation">
+                                Đang cập nhật thông tin áp suất.
+                            </p>
+
+                            <div class="weather-info-tip">
+                                💡 Nên theo dõi sự thay đổi áp suất theo
+                                thời gian cùng với mây, mưa và cảnh báo
+                                thời tiết, thay vì chỉ dựa vào một giá trị.
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="weather-accordion-item">
+
+                        <button class="weather-accordion-button"
+                                type="button"
+                                aria-expanded="false"
+                                aria-controls="content-visibility">
+
+                            <span class="weather-accordion-icon">👁️</span>
+
+                            <span class="weather-accordion-title">
+                                <strong>Tầm nhìn</strong>
+                                <small>Khoảng cách có thể quan sát</small>
+                                <span id="info-visibility-value"
+                                      class="weather-accordion-value">-- km</span>
+                            </span>
+
+                            <span class="weather-accordion-arrow">⌄</span>
+
+                        </button>
+
+                        <div id="content-visibility"
+                             class="weather-accordion-content"
+                             hidden>
+
+                            <p>
+                                Tầm nhìn cho biết khoảng cách mà người
+                                quan sát có thể nhìn thấy vật thể trong
+                                điều kiện khí quyển hiện tại.
+                            </p>
+
+                            <p id="info-visibility-explanation">
+                                Đang cập nhật thông tin tầm nhìn.
+                            </p>
+
+                            <div class="weather-info-tip">
+                                💡 Khi tầm nhìn giảm do mưa hoặc sương mù,
+                                hãy giảm tốc độ và giữ khoảng cách an toàn
+                                khi tham gia giao thông.
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="weather-accordion-item">
+
+                        <button class="weather-accordion-button"
+                                type="button"
+                                aria-expanded="false"
+                                aria-controls="content-uv">
+
+                            <span class="weather-accordion-icon">☀️</span>
+
+                            <span class="weather-accordion-title">
+                                <strong>Chỉ số UV</strong>
+                                <small>Mức độ tia cực tím từ Mặt Trời</small>
+                                <span id="info-uv-value"
+                                      class="weather-accordion-value">Đang tải</span>
+                            </span>
+
+                            <span class="weather-accordion-arrow">⌄</span>
+
+                        </button>
+
+                        <div id="content-uv"
+                             class="weather-accordion-content"
+                             hidden>
+
+                            <p>
+                                Chỉ số UV thể hiện cường độ tia cực tím.
+                                Chỉ số càng cao thì nguy cơ tổn thương
+                                da và mắt do tia UV càng tăng.
+                            </p>
+
+                            <p id="info-uv-explanation">
+                                Đang cập nhật chỉ số UV.
+                            </p>
+
+                            <div class="weather-info-tip">
+                                💡 Khi UV ở mức cao, hãy tìm bóng râm,
+                                đội mũ, mặc quần áo bảo vệ và sử dụng
+                                kem chống nắng phù hợp.
+                            </div>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="weather-accordion-item">
+
+                        <button class="weather-accordion-button"
+                                type="button"
+                                aria-expanded="false"
+                                aria-controls="content-feels">
+
+                            <span class="weather-accordion-icon">🌡️</span>
+
+                            <span class="weather-accordion-title">
+                                <strong>Cảm giác như nhiệt độ thực tế</strong>
+                                <small>Nhiệt độ cơ thể có thể cảm nhận</small>
+                                <span id="info-feels-value"
+                                      class="weather-accordion-value">--°C</span>
+                            </span>
+
+                            <span class="weather-accordion-arrow">⌄</span>
+
+                        </button>
+
+                        <div id="content-feels"
+                             class="weather-accordion-content"
+                             hidden>
+
+                            <p>
+                                Nhiệt độ cảm nhận có thể khác với nhiệt độ
+                                không khí đo được. Độ ẩm, gió và ánh nắng
+                                có thể ảnh hưởng đến cảm giác nóng hoặc lạnh.
+                            </p>
+
+                            <p id="info-feels-explanation">
+                                Đang cập nhật nhiệt độ cảm nhận.
+                            </p>
+
+                            <div class="weather-info-tip">
+                                💡 Khi trời nóng ẩm, cơ thể có thể cảm thấy
+                                nóng hơn. Khi trời lạnh và có gió, cơ thể
+                                có thể cảm thấy lạnh hơn.
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <p class="weather-info-footer">
+                    Các chỉ số phụ thuộc vào dữ liệu từ nguồn thời tiết.
+                    Phần giải thích mang tính tham khảo, không thay thế
+                    cảnh báo chính thức của cơ quan khí tượng.
+                </p>
+
+            </section>
+
+        </section>
+
+
+        <!-- TỔNG QUAN THÁNG -->
+        <section id="weather-monthly" class="extra-page">
+
+            <div class="extra-page-header">
+                <div>
+                    <p class="eyebrow">MONTHLY OVERVIEW</p>
+                    <h2>🗓️ Tổng quan thời tiết hằng tháng</h2>
+
+                    <p>
+                        Các thông tin giúp bạn chuẩn bị cho
+                        việc học tập, làm việc và đi lại.
+                    </p>
+                </div>
+            </div>
+
+            <div class="extra-grid">
+
+                <article class="extra-card">
+                    <div>🌡️</div>
+                    <h3>Nhiệt độ</h3>
+                    <p>
+                        Xem nhiệt độ hiện tại và dự báo những ngày tới
+                        để lựa chọn trang phục phù hợp.
+                    </p>
+                    <button type="button" data-go="weather-current">
+                        Xem nhiệt độ
+                    </button>
+                </article>
+
+                <article class="extra-card">
+                    <div>🌧️</div>
+                    <h3>Mưa và lượng mưa</h3>
+                    <p>
+                        Theo dõi khả năng mưa và lượng mưa trong
+                        các mốc dự báo được cung cấp.
+                    </p>
+                    <button type="button" data-go="weather-detail">
+                        Xem dự báo mưa
+                    </button>
+                </article>
+
+                <article class="extra-card">
+                    <div>💨</div>
+                    <h3>Gió và độ ẩm</h3>
+                    <p>
+                        Theo dõi gió và độ ẩm để chủ động hơn
+                        trong hoạt động hằng ngày.
+                    </p>
+                    <button type="button" data-go="weather-explainer">
+                        Xem thông tin
+                    </button>
+                </article>
+
+            </div>
+
+            <div class="extra-notice">
+                <strong>Lưu ý:</strong>
+                Trang này là tổng quan, không phải dự báo chính thức
+                cho toàn bộ tháng. Website hiện cung cấp dự báo ngắn hạn.
+            </div>
+
+        </section>
+
+
+        <!-- XU HƯỚNG -->
+        <section id="weather-trends" class="extra-page">
+
+            <p class="eyebrow">WEATHER TRENDS</p>
+
+            <h2>📈 Xu hướng thời tiết</h2>
+
+            <p class="extra-description">
+                Quan sát sự thay đổi thời tiết thông qua dữ liệu hiện tại
+                và dự báo ngắn hạn.
+            </p>
+
+            <div class="extra-grid">
+
+                <article class="extra-card">
+                    <div>🌡️</div>
+                    <h3>Nhiệt độ theo ngày</h3>
+                    <p>
+                        So sánh nhiệt độ cao nhất và thấp nhất
+                        trong mục dự báo những ngày tới.
+                    </p>
+                    <button type="button" data-go="weather-daily">
+                        Xem dự báo ngày
+                    </button>
+                </article>
+
+                <article class="extra-card">
+                    <div>💧</div>
+                    <h3>Xu hướng độ ẩm</h3>
+                    <p>
+                        Theo dõi độ ẩm hiện tại và các giá trị
+                        độ ẩm trong dự báo.
+                    </p>
+                    <button type="button" data-go="weather-detail">
+                        Xem độ ẩm
+                    </button>
+                </article>
+
+                <article class="extra-card">
+                    <div>🌬️</div>
+                    <h3>Xu hướng gió</h3>
+                    <p>
+                        Kiểm tra tốc độ gió dự báo và quan sát
+                        bản đồ gió trực quan.
+                    </p>
+                    <button type="button" data-go="weather-map-section">
+                        Mở bản đồ gió
+                    </button>
+                </article>
+
+            </div>
+
+            <div class="extra-notice">
+                Các mục trên dẫn đến dữ liệu thời tiết đang có.
+                Biểu đồ lịch sử và dự báo dài hạn chưa được tích hợp.
+            </div>
+
+        </section>
+
+
+        <!-- TIN TỨC VÀ MẸO -->
+        <section id="weather-news" class="extra-page">
+
+            <p class="eyebrow">WEATHER GUIDE</p>
+
+            <h2>📰 Tin tức & mẹo thời tiết</h2>
+
+            <p class="extra-description">
+                Một số hướng dẫn giúp bạn chủ động hơn
+                trước những thay đổi của thời tiết.
+            </p>
+
+            <div class="news-list">
+
+                <article class="news-item">
+                    <div>☀️</div>
+                    <section>
+                        <h3>Chủ động khi trời nắng nóng</h3>
+                        <p>
+                            Uống đủ nước, hạn chế hoạt động ngoài trời
+                            vào thời điểm nắng gắt và sử dụng biện pháp
+                            chống nắng phù hợp.
+                        </p>
+                    </section>
+                </article>
+
+                <article class="news-item">
+                    <div>🌧️</div>
+                    <section>
+                        <h3>Chuẩn bị khi có khả năng mưa</h3>
+                        <p>
+                            Kiểm tra dự báo trước khi ra ngoài,
+                            mang theo áo mưa và chú ý an toàn
+                            khi di chuyển trên đường trơn trượt.
+                        </p>
+                    </section>
+                </article>
+
+                <article class="news-item">
+                    <div>⛈️</div>
+                    <section>
+                        <h3>Lưu ý khi có giông, sét</h3>
+                        <p>
+                            Tìm nơi trú ẩn an toàn khi có giông sét.
+                            Tránh đứng dưới cây cao hoặc ở nơi trống trải.
+                            Theo dõi thông báo từ cơ quan chức năng.
+                        </p>
+                    </section>
+                </article>
+
+                <article class="news-item">
+                    <div>📱</div>
+                    <section>
+                        <h3>Cách sử dụng website thời tiết</h3>
+                        <p>
+                            Nhập tên tỉnh, thành phố vào ô tìm kiếm
+                            hoặc chọn địa điểm gợi ý. Sau đó xem nhiệt độ,
+                            dự báo theo giờ và dự báo theo ngày.
+                        </p>
+                    </section>
+                </article>
+
+            </div>
+
+            <div class="extra-notice">
+                Đây là mục hướng dẫn và mẹo thời tiết, không phải
+                bản tin cảnh báo trực tiếp.
+            </div>
+
+        </section>
+
+
+        <!-- BẢN ĐỒ WINDY -->
+        <section id="weather-map-section" class="extra-map-section">
+
+            <div class="section-heading">
+                <h2>🗺️ Bản đồ thời tiết</h2>
+
+                <p>
+                    Quan sát bản đồ gió và các điều kiện thời tiết
+                    trên nhiều khu vực.
+                </p>
+            </div>
+
+            <div class="map-frame">
+
+                <iframe
+                    title="Bản đồ thời tiết Windy"
+                    src="https://embed.windy.com/embed2.html?lat=10.25&lon=105.97&detailLat=10.25&detailLon=105.97&width=650&height=450&zoom=5&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C&metricRain=mm"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen>
+                </iframe>
+
+            </div>
+
+            <p class="map-note">
+                Bản đồ được nhúng từ Windy.com và cần kết nối Internet.
+            </p>
+
+        </section>
+
+<!-- =================================================
+     TRANG THỐNG KÊ THỜI TIẾT
+================================================= -->
+
+<section id="weather-statistics" class="extra-page statistics-page">
+
+    <div class="extra-page-header">
+        <div>
+            <p class="eyebrow">WEATHER STATISTICS</p>
+
+            <h2>📊 Thống kê thời tiết Việt Nam</h2>
+
+            <p>
+                Tổng hợp và trực quan hóa dữ liệu thời tiết
+                tại 34 tỉnh, thành phố.
+            </p>
+        </div>
+    </div>
+
+    <!-- THẺ NHIỆT ĐỘ TRUNG BÌNH -->
+    <div class="statistics-summary">
+
+        <article class="statistics-summary-card">
+            <span>🌡️ Nhiệt độ trung bình hiện tại</span>
+
+            <strong id="stats-average-temp">--°C</strong>
+
+            <small id="stats-temperature-count">
+                Chưa có dữ liệu
+            </small>
+        </article>
+
+        <article class="statistics-summary-card">
+            <span>📍 Số tỉnh, thành phố</span>
+
+            <strong id="stats-city-count">34</strong>
+
+            <small>Địa điểm trong danh sách thống kê</small>
+        </article>
+
+        <article class="statistics-summary-card">
+            <span>🕒 Thời gian cập nhật</span>
+
+            <strong id="stats-update-time">--:--</strong>
+
+            <small>Thời gian tải biểu đồ gần nhất</small>
+        </article>
+
+    </div>
+
+    <!-- NÚT CẬP NHẬT -->
+    <div class="statistics-toolbar">
+
+        <p id="stats-status">
+            Nhấn cập nhật để tải dữ liệu nhiệt độ.
+        </p>
+
+        <button id="stats-refresh" type="button">
+            🔄 Cập nhật biểu đồ
+        </button>
+
+    </div>
+
+    <!-- BIỂU ĐỒ TRÒN -->
+    <article class="statistics-card">
+
+        <div class="section-heading">
+            <h3>🥧 Số lượng bão theo khu vực</h3>
+
+            <p>
+                Biểu đồ minh họa cách phân bố số lượng bão
+                giữa các khu vực.
+            </p>
+        </div>
+
+        <div class="statistics-chart pie-chart-box">
+            <canvas id="storm-chart"></canvas>
+        </div>
+
+        <p class="statistics-note">
+            Lưu ý: Số liệu hiện tại là số liệu minh họa,
+            chưa phải thống kê bão thực tế. 
+        </p>
+
+    </article>
+
+    <!-- BIỂU ĐỒ NHIỆT ĐỘ -->
+    <article class="statistics-card">
+
+        <div class="section-heading">
+            <h3>🌡️ Nhiệt độ tại 34 tỉnh, thành phố</h3>
+
+            <p>
+                So sánh nhiệt độ hiện tại giữa các địa phương,
+                đơn vị tính là °C.
+            </p>
+        </div>
+
+        <div class="statistics-chart temperature-chart-box">
+            <canvas id="temperature-chart"></canvas>
+        </div>
+
+        <p class="statistics-note">
+            Nguồn dữ liệu: OpenWeatherMap API.
+            Nhiệt độ được lấy tại thời điểm cập nhật,
+            không phải nhiệt độ trung bình khí hậu dài hạn.
+        </p>
+
+    </article>
+
+</section>
+
+
+        <!-- CHAT TƯ VẤN -->
+        <aside class="weather-chat">
+
+            <button id="chat-launch"
+                    class="chat-launch"
+                    type="button">
+                💬 <span> Khung Trò Chuyện</span>
+            </button>
+
+            <div id="chat-window" class="chat-window" hidden>
+
+                <div class="chat-head">
+                    <div>
+                        <strong>Trợ lý AI Weather App</strong>
+<small>AI thông minh hỗ trợ thời tiết</small>
+                    </div>
+
+                    <button id="chat-close"
+                            class="chat-close"
+                            type="button"
+                            aria-label="Đóng chat">
+                        
+                    </button>
+                </div>
+
+                <div id="chat-messages"
+                     class="chat-messages"
+                     aria-live="polite">
+
+                    <div class="chat-bubble bot">
+                        Xin chào! Bạn có thể hỏi về nhiệt độ,
+                        mưa, gió hoặc cách sử dụng website.
+                    </div>
+
+                </div>
+
+                <form id="chat-form" class="chat-form">
+
+                    <input
+                        id="chat-input"
+                        type="text"
+                        placeholder="Nhập câu hỏi..."
+                        aria-label="Nhập câu hỏi"
+                        required
+                    >
+
+                    <button type="submit">Gửi</button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+
+       
+<!-- PHẦN GIỚI THIỆU WEATHERAPP Ở CUỐI TRANG -->
+<section id="weather-introduction" class="weather-introduction">
+
+    <div class="intro-container">
+
+        <!-- CỘT 1: THÔNG TIN DỰ ÁN -->
+        <div class="intro-column intro-project">
+
+            <h2>🌤️ WEATHER APP</h2>
+
+            <p class="intro-slogan">
+               Website tra cứu và dự báo thời tiết tại Việt Nam
+            </p>
+
+            <div class="intro-line"></div>
+
+            <p>
+                Website hỗ trợ người dùng tra cứu thời tiết theo thời gian thực
+                theo dõi dự báo ngắn hạn- dài hạn và cập nhật tình hình khí tượng của 63
+                tỉnh, thành phố tại Việt Nam. Dữ liệu được cập nhật liên tục giúp bạn chủ
+                động lên kế hoạch công việc , di chuyển và bảo vệ sức khỏe mỗi ngày.
+    
+                
+            </p>
+
+        </div>
+
+        <!-- CỘT 2: CHỨC NĂNG -->
+        <div class="intro-column">
+
+            <h3>Chức năng</h3>
+
+            <a href="#current-weather">🌤️ Thời tiết hiện tại</a>
+            <a href="#daily-forecast">📅 Dự báo thời tiết</a>
+            <a href="#weather-detail">🌡️ Thông tin chi tiết</a>
+            <a href="#weather-map-section">🗺️ Bản đồ thời tiết</a>
+            <a href="#weather-statistics">📊 Thống kê thời tiết</a>
+
+        </div>
+
+        <!-- CỘT 3: CÔNG NGHỆ -->
+        <div class="intro-column">
+
+            <h3>Công nghệ sử dụng</h3>
+
+            <p>💻 HTML5</p>
+            <p>🎨 CSS3 và Bootstrap</p>
+            <p>⚙️ JavaScript</p>
+            <p>🌐 OpenWeatherMap API</p>
+            <p>📈 Chart.js</p>
+            <p>🤖 Gemini AI</p>
+
+        </div>
+
+        <!-- CỘT 4: THÔNG TIN LIÊN HỆ -->
+        <div class="intro-column">
+
+            <h3>Thông tin đồ án</h3>
+
+            <p>🎓 Đại học Trà Vinh</p>
+            <p>📚 Ngành Công nghệ thông tin</p>
+            <p>👩‍💻 Sinh viên: Nguyễn Thị Tú Như</p>
+            <p>📌 Đề tài: Tìm hiểu và ứng dụng JavaScript
+                trong xây dựng ứng dụng tra cứu thời tiết</p>
+
+        </div>
+
+    </div>
+
+    <div class="intro-bottom">
+        <p>
+            © 2026 WeatherApp | Đồ án cơ sở ngành
+            - Đại học Trà Vinh
+        </p>
+    </div>
+
+</section>
+
+<footer>
+    <p>
+        Dữ liệu thời tiết: OpenWeatherMap.
+        Chỉ số UV: Open-Meteo.
+    </p>
+</footer>
+
+
+    </main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
